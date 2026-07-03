@@ -1,10 +1,11 @@
 const request = require('supertest');
 const { expect } = require('chai');
+require ('dotenv').config();
 
 describe('Transferencias', () => {
     describe('POST /transferencias', () => {
         it('should return success with a 201 status code when the transfer amount is equal to or greater than R$10.00', async () => {
-            const responseLogin = await request('http://localhost:3000')
+            const responseLogin = await request(process.env.BASE_URL)
                 .post('/login')
                 .set('Content-Type', 'application/json')
                 .send({
@@ -14,7 +15,7 @@ describe('Transferencias', () => {
 
             const token = responseLogin.body.token;
 
-            const response = await request('http://localhost:3000')
+            const response = await request(process.env.BASE_URL)
                 .post('/transferencias')
                 .set('Content-Type', 'application/json')
                 .set('Authorization', `Bearer ${token}`)
@@ -29,7 +30,7 @@ describe('Transferencias', () => {
         });
 
         it('should return failure with a 422 status code when the transfer amount is below R$10.00', async () => {
-            const responseLogin = await request('http://localhost:3000')
+            const responseLogin = await request(process.env.BASE_URL)
                 .post('/login')
                 .set('Content-Type', 'application/json')
                 .send({
