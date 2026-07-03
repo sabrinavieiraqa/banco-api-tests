@@ -40,7 +40,7 @@ describe('Transferencias', () => {
 
             const token = responseLogin.body.token;
 
-            const response = await request('http://localhost:3000')
+            const response = await request(process.env.BASE_URL)
                 .post('/transferencias')
                 .set('Content-Type', 'application/json')
                 .set('Authorization', `Bearer ${token}`)
