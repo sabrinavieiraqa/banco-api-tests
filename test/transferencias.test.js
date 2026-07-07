@@ -1,0 +1,39 @@
+const request = require('supertest');
+const { expect } = require('chai');
+require('dotenv').config();
+const { getToken } = require('../helpers/autenticacao');
+const postTransferencias = require('../fixtures/postTransferencias.json');
+
+describe('Transferencias', () => {
+    describe('POST /transferencias', () => {
+        let token
+
+        beforeEach(async () => {
+            token = await getToken('julio.lima', '123456')
+        });
+
+        it('should return success with a 201 status code when the transfer amount is equal to or greater than R$10.00', async () => {
+            const bodyTransferencias = { ...postTransferencias }
+            const response = await request(process.env.BASE_URL)
+                .post('/transferencias')
+                .set('Content-Type', 'application/json')
+                .set('Authorization', `Bearer ${token}`)
+                .send(bodyTransferencias);
+            expect(response.status).to.equal(201);
+            console.log(response.body);
+        });
+
+        it('should return failure with a 422 status code when the transfer amount is below R$10.00', async () => {
+            const bodyTransferencias = { ...postTransferencias }
+            bodyTransferencias.valor = 5
+
+            const response = await request(process.env.BASE_URL)
+                .post('/transferencias')
+                .set('Content-Type', 'application/json')
+                .set('Authorization', `Bearer ${token}`)
+                .send(bodyTransferencias);
+            expect(response.status).to.equal(422);
+            console.log(response.body);
+        });
+    });
+});
